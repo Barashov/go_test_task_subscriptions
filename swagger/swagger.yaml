@@ -1,0 +1,124 @@
+openapi: 3.0.0
+info:
+  title: Subscriptions API
+  version: "1.0.0"
+  description: REST API для управления пользовательскими подписками
+
+servers:
+  - url: http://localhost:8080
+
+paths:
+  /api/v1/subscriptions:
+    get:
+      summary: Получить список подписок
+      responses:
+        "200":
+          description: OK
+    post:
+      summary: Создать новую подписку
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSubscriptionRequest'
+      responses:
+        "201":
+          description: Created
+  /api/v1/subscriptions/{id}:
+    get:
+      summary: Получить подписку по ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+    put:
+      summary: Обновить подписку
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSubscriptionRequest'
+    delete:
+      summary: Удалить подписку
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+  /api/v1/subscriptions/summary:
+    get:
+      summary: Подсчитать общую стоимость подписок
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            example: "07-2025"
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            example: "12-2025"
+        - name: user_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: service_name
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                    example: 1200
+
+components:
+  schemas:
+    CreateSubscriptionRequest:
+      type: object
+      required:
+        - service_name
+        - price
+        - user_id
+        - start_date
+      properties:
+        service_name:
+          type: string
+          example: "Netflix"
+        price:
+          type: integer
+          example: 500
+        user_id:
+          type: string
+          format: uuid
+          example: "60601fee-2bf1-4721-ae6f-7636e79a0cba"
+        start_date:
+          type: string
+          example: "07-2025"
+        end_date:
+          type: string
+          nullable: true
+          example: "12-2025"
